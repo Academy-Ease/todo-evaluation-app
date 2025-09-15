@@ -23,6 +23,7 @@ import {
 import { useCallback, useContext, useEffect, useMemo, useState, memo, useRef } from "react";
 import { CategoryBadge, CustomDialogTitle, EditTask, TaskItem } from "..";
 import { TaskContext } from "../../contexts/TaskContext";
+import { isToday, isThisWeek, isInRange } from "../../utils/dateUtils.ts";
 import { UserContext } from "../../contexts/UserContext";
 import { useResponsiveDisplay } from "../../hooks/useResponsiveDisplay";
 import { useStorageState } from "../../hooks/useStorageState";
@@ -99,6 +100,7 @@ export const TasksList: React.FC = () => {
     deleteDialogOpen,
     setDeleteDialogOpen,
     sortOption,
+    priorityLevels,
     moveMode,
     setMoveMode,
   } = useContext(TaskContext);
@@ -205,6 +207,21 @@ export const TasksList: React.FC = () => {
             });
           case "alphabetical":
             return [...tasks].sort((a, b) => a.name.localeCompare(b.name));
+          case "priority":
+            return [...tasks].sort((a, b) => {
+              const aIdx = a.priority
+                ? priorityLevels.findIndex((p) => p.value === a.priority)
+                : Infinity;
+              const bIdx = b.priority
+                ? priorityLevels.findIndex((p) => p.value === b.priority)
+                : Infinity;
+              if (aIdx === -1 && bIdx === -1) return 0;
+              if (aIdx === -1) return 1;
+              if (bIdx === -1) return -1;
+              if (aIdx !== bIdx) return aIdx - bIdx;
+              // fallback alphabetical within same priority
+              return a.name.localeCompare(b.name);
+            });
           case "custom":
             return [...tasks].sort((a, b) => {
               if (a.position != null && b.position != null) return a.position - b.position;
@@ -230,10 +247,27 @@ export const TasksList: React.FC = () => {
 
       return [...pinnedTasks, ...unpinnedTasks];
     },
-    [search, selectedCatId, user.settings?.doneToBottom, sortOption],
+    [search, selectedCatId, user.settings?.doneToBottom, sortOption, priorityLevels],
   );
 
-  const orderedTasks = useMemo(() => reorderTasks(user.tasks), [user.tasks, reorderTasks]);
+  // Apply date-based filtering prior to reordering
+  const { filter, customRange } = useContext(TaskContext);
+  const filteredByDate = useMemo(() => {
+    if (filter === "today") {
+      return user.tasks.filter((t) => t.deadline && isToday(t.deadline));
+    }
+    if (filter === "week") {
+      return user.tasks.filter((t) => t.deadline && isThisWeek(t.deadline));
+    }
+    if (filter === "custom" && customRange.from && customRange.to) {
+      return user.tasks.filter(
+        (t) => t.deadline && isInRange(t.deadline, customRange.from, customRange.to),
+      );
+    }
+    return user.tasks;
+  }, [user.tasks, filter, customRange]);
+
+  const orderedTasks = useMemo(() => reorderTasks(filteredByDate), [filteredByDate, reorderTasks]);
 
   const confirmDeleteTask = () => {
     if (!selectedTaskId) {

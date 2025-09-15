@@ -64,6 +64,11 @@ const settingsTabs: {
     Component: lazy(() => import("./tabs/ShortcutsTab")),
   },
   {
+    label: "Priority",
+    icon: <SettingsRounded />,
+    Component: lazy(() => import("./tabs/PriorityTab.tsx")),
+  },
+  {
     label: "About",
     icon: <InfoRounded />,
     Component: lazy(() => import("./tabs/AboutTab")),

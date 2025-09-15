@@ -1,6 +1,13 @@
 import { Dispatch, ReactNode, SetStateAction, createContext } from "react";
 import type { Category, SortOption, UUID } from "../types/user";
 
+// Priority metadata structure
+export interface PriorityMeta {
+  label: string;
+  value: string;
+  color: string;
+}
+
 interface TaskState {
   selectedTaskId: UUID | null;
   anchorEl: null | HTMLElement;
@@ -13,6 +20,11 @@ interface TaskState {
   sortOption: SortOption;
   sortAnchorEl: null | HTMLElement;
   moveMode: boolean;
+  // Date filter state
+  filter: "all" | "today" | "week" | "custom";
+  customRange: { from: string; to: string };
+  // Priority configuration list
+  priorityLevels: PriorityMeta[];
 }
 
 interface TaskActions {
@@ -33,6 +45,10 @@ interface TaskActions {
   setSortAnchorEl: Dispatch<SetStateAction<null | HTMLElement>>;
   setMoveMode: Dispatch<SetStateAction<boolean>>;
   updateCategory: (category: Partial<Category>) => void;
+  setFilter: Dispatch<SetStateAction<TaskState["filter"]>>;
+  setCustomRange: Dispatch<SetStateAction<{ from: string; to: string }>>;
+  setPriorityLevels: Dispatch<SetStateAction<PriorityMeta[]>>;
+  getPriorityMeta: (priority?: string) => PriorityMeta | undefined;
 }
 
 export type TaskContextType = TaskState & TaskActions;

@@ -57,6 +57,10 @@ export interface Task {
    * Optional numeric position for drag-and-drop (for p2p sync)
    */
   position?: number;
+  /**
+   * Priority level identifier (e.g., 'critical', 'high', 'medium', 'low').
+   */
+  priority?: string;
 }
 
 /**
@@ -91,5 +95,5 @@ export interface AppSettings {
   reduceMotion: ReduceMotionOption;
 }
 
-export type SortOption = "dateCreated" | "dueDate" | "alphabetical" | "custom";
+export type SortOption = "dateCreated" | "dueDate" | "alphabetical" | "priority" | "custom";
 export type ReduceMotionOption = "system" | "on" | "off";
