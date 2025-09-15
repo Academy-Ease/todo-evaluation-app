@@ -50,8 +50,6 @@ Easily share your tasks with others using a link or QR code.
 
 **[Example Link](https://react-cool-todo-app.netlify.app/share?task=N4IgJg9gdgpiBcAzAhgGwM4wDQgA4EspYwEAXAJwFdsQpkBbOeEAdRgCN19SYACAERgA3GKgi5GUUiBxgY6AMbl8uUvmgIQAYXIxkPXsl6pkUMIQDmvXMgt8A7twAWvAEp6FpAHQArdL0QIcl4FVHwYKS9eJ1JSXHR4AHpE+1SvAE8ISlJKdhgvBQh6FP0FJwB+IQBedgBZAGsoRABpAA0ASQAxAEEADgAyUiqAJgBmdH7kdgB9MtNYVCrEXRgtCDktBlwvIIsZEBh6CB98TQBGRABOMDOAWgvRxAVb4YAGV7B7xAAWdnZ9wpiciaADE7AAbMNvohEPswPomCA3sMAKy3V7fF6vAAqrzO8DOl3gr3BXleAHZRgAtOF6MBhWCaZFojEvUa4-FnXrE15k940nAKBEWILpBAAbVA+BIzFew0uwwU7GQaMQ4Jgw1u3zOCkx7BRyHJtwUKMuyFeyGQMAUiBgo32dEYmhYQXq+0Ox1OzAeGoBECBoKhvRgMJAAF8sFKZWdwb1yWdUdryd9waMyaMcI7EWtzFA9jgPSdzogDaqYK9YYL-UFQeCbsNQ2GALo4EzoUgAZWQIiZcpZmLeHPgb3go15oxR1PDQA&userName=Maciej)**
 
-
-
 ### 🎨 Color Themes & Dark Mode
 
 Choose from various color themes and toggle between light and dark modes to suit your preferences.
@@ -87,6 +85,49 @@ The app automatically generates custom splash screens from a single HTML templat
 <img src="https://raw.githubusercontent.com/maciekt07/TodoApp/main/screenshots/SplashScreen.png" alt="Splash Screen Example" width="450px" />
 
 To generate splash screens: `npm run generate-splash`
+
+### 🗂 Date Filters (Today / Week / Custom)
+
+Use the date filter bar to focus on time‑sensitive tasks:
+
+- **All Tasks** – Shows every task.
+- **Today** – Tasks with a deadline today.
+- **This Week** – Tasks whose deadline falls in the current calendar week.
+- **Custom Range** – Pick a start and end date to filter tasks with deadlines in that interval.
+
+State is persisted per session (refresh safe) so your active filter and custom range survive a reload.
+
+Keyboard navigation: when the filter group is focused, use Left / Right (or Up / Down) arrow keys to move between filters.
+
+### 🔺 Priority Levels & Badges
+
+Each task can have an optional priority. Default levels:
+
+`Critical`, `High`, `Medium`, `Low` (with color indicators). A colored dot + label appears beside tasks that have a priority.
+
+You can fully customize the list (label, internal value, color, ordering) in **Settings → Priority**:
+
+- Reorder with the Up / Down buttons (order also drives sort logic).
+- Delete an existing level (tasks keep the now‑orphaned value until you change or remove it).
+- Add a new level (value must be unique; label is what’s displayed; pick any color).
+
+### ↕ Priority Sorting
+
+Choose **Priority** in the sort options to order tasks by the current priority level sequence (top = most important). Within the same priority, tasks fall back to alphabetical order for predictability. Tasks without a priority are placed last.
+
+### ♿ Accessibility Improvements
+
+- Filter buttons act as a proper radio group with `role="radiogroup"`, arrow-key navigation, and `aria-checked` states.
+- Priority badge exposes an `aria-label` for screen readers (dot marked decorative).
+- Priority Manager list items and control buttons are labeled for assistive tech.
+
+### 🧪 Implementation Notes
+
+- Filter + custom range persisted using a lightweight storage hook (`sessionStorage`) to avoid cross-tab confusion.
+- Priority ordering drives both visual badges and sort behavior—no duplicated logic.
+- Extensible: add new priority levels without code changes; sort adapts automatically.
+
+---
 
 ## 👨‍💻 Installation
 

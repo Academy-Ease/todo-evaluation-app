@@ -19,7 +19,11 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
 
-    "types": ["vite-plugin-pwa/client", "vitest/globals"]
+    "types": ["vite-plugin-pwa/client", "vitest/globals"],
+    "baseUrl": "./",
+    "paths": {
+      "emoji-picker-react": ["src/types/emoji-picker-react.d.ts"]
+    }
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]

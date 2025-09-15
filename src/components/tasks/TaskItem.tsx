@@ -1,5 +1,5 @@
 import { useRef, memo, useContext } from "react";
-import { Emoji } from "emoji-picker-react";
+import { Emoji } from "../../lib/emoji";
 import { DoneRounded, PushPinRounded, Link, DragIndicatorRounded } from "@mui/icons-material";
 import { Tooltip } from "@mui/material";
 import type { Task, UUID } from "../../types/user";
@@ -23,6 +23,7 @@ import {
   DragHandle,
 } from "./tasks.styled";
 import { calculateDateDifference, formatDate, getFontColor, systemInfo } from "../../utils";
+import PriorityBadge from "../PriorityBadge.tsx";
 import { RenderTaskDescription } from "./RenderTaskDescription";
 import { CategoryBadge } from "..";
 import { UserContext } from "../../contexts/UserContext";
@@ -64,7 +65,7 @@ export const TaskItem = memo(
   }: TaskItemProps & { draggingId?: string; draggingHeight?: number }) => {
     const { user } = useContext(UserContext);
     const { settings } = user;
-    const { moveMode } = useContext(TaskContext);
+    const { getPriorityMeta, moveMode } = useContext(TaskContext);
 
     // dnd-kit sortable logic
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -166,6 +167,14 @@ export const TaskItem = memo(
           )}
           <TaskHeader>
             <TaskName done={task.done}>{textHighlighter(task.name)}</TaskName>
+            {task.priority && (
+              <div style={{ marginLeft: 8 }}>
+                <PriorityBadge
+                  label={getPriorityMeta(task.priority)?.label || task.priority}
+                  color={getPriorityMeta(task.priority)?.color || getFontColor(task.color)}
+                />
+              </div>
+            )}
             <Tooltip
               title={
                 moveMode && enableMoveMode

@@ -2,7 +2,7 @@ import { ReactNode, useState, useCallback, useMemo, useContext } from "react";
 import { Category, SortOption, UUID } from "../types/user";
 import { useStorageState } from "../hooks/useStorageState";
 import { HighlightedText } from "../components/tasks/tasks.styled";
-import { TaskContext, TaskContextType } from "./TaskContext";
+import { TaskContext, TaskContextType, PriorityMeta } from "./TaskContext";
 import { UserContext } from "../contexts/UserContext";
 
 export const TaskProvider = ({ children }: { children: ReactNode }) => {
@@ -27,6 +27,32 @@ export const TaskProvider = ({ children }: { children: ReactNode }) => {
   const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null);
 
   const [moveMode, setMoveMode] = useStorageState<boolean>(false, "moveMode", "sessionStorage");
+  // Date filter state (persisted in sessionStorage)
+  const [filter, setFilter] = useStorageState<"all" | "today" | "week" | "custom">(
+    "all",
+    "filter",
+    "sessionStorage",
+  );
+  const [customRange, setCustomRange] = useStorageState<{ from: string; to: string }>(
+    { from: "", to: "" },
+    "customRange",
+    "sessionStorage",
+  );
+  // Priority metadata list (customizable later via settings UI)
+  const [priorityLevels, setPriorityLevels] = useState<PriorityMeta[]>([
+    { label: "Critical", value: "critical", color: "#e53935" },
+    { label: "High", value: "high", color: "#fb8c00" },
+    { label: "Medium", value: "medium", color: "#fbc02d" },
+    { label: "Low", value: "low", color: "#43a047" },
+  ]);
+
+  const getPriorityMeta = useCallback(
+    (priority?: string) => {
+      if (!priority) return undefined;
+      return priorityLevels.find((p) => p.value === priority);
+    },
+    [priorityLevels],
+  );
 
   const sortOption = user.settings.sortOption;
   const setSortOption = useCallback(
@@ -161,6 +187,15 @@ export const TaskProvider = ({ children }: { children: ReactNode }) => {
       moveMode,
       setMoveMode,
       updateCategory,
+      // filters
+      filter,
+      setFilter,
+      customRange,
+      setCustomRange,
+      // priorities
+      priorityLevels,
+      setPriorityLevels,
+      getPriorityMeta,
     }),
     [
       selectedTaskId,
@@ -185,6 +220,10 @@ export const TaskProvider = ({ children }: { children: ReactNode }) => {
       moveMode,
       setMoveMode,
       updateCategory,
+      filter,
+      customRange,
+      priorityLevels,
+      getPriorityMeta,
     ],
   );
 

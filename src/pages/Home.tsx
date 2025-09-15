@@ -22,6 +22,8 @@ import { useResponsiveDisplay } from "../hooks/useResponsiveDisplay";
 import { useNavigate } from "react-router-dom";
 import { AnimatedGreeting } from "../components/AnimatedGreeting";
 import { showToast } from "../utils";
+import FilterBar from "../components/FilterBar.tsx";
+import { TaskContext } from "../contexts/TaskContext";
 
 const TasksList = lazy(() =>
   import("../components/tasks/TasksList").then((module) => ({ default: module.TasksList })),
@@ -30,6 +32,7 @@ const TasksList = lazy(() =>
 const Home = () => {
   const { user, setUser } = useContext(UserContext);
   const { tasks, emojisStyle, settings, name } = user;
+  const { filter, setFilter, customRange, setCustomRange } = useContext(TaskContext);
 
   const isOnline = useOnlineStatus();
   const n = useNavigate();
@@ -106,6 +109,12 @@ const Home = () => {
 
   return (
     <>
+      <FilterBar
+        filter={filter}
+        setFilter={setFilter}
+        customRange={customRange}
+        setCustomRange={setCustomRange}
+      />
       <GreetingHeader>
         <Emoji unified="1f44b" emojiStyle={emojisStyle} /> &nbsp; {timeGreeting}
         {name && (

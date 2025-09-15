@@ -20,6 +20,7 @@ import { formatDate, showToast, timeAgo } from "../../utils";
 import { useTheme } from "@emotion/react";
 import { ColorPalette } from "../../theme/themeConfig";
 import { CategorySelect } from "../CategorySelect";
+import { TaskContext } from "../../contexts/TaskContext";
 
 interface EditTaskProps {
   open: boolean;
@@ -33,6 +34,7 @@ export const EditTask = ({ open, task, onClose }: EditTaskProps) => {
   const [editedTask, setEditedTask] = useState<Task | undefined>(task);
   const [emoji, setEmoji] = useState<string | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
+  const { priorityLevels } = useContext(TaskContext);
 
   const theme = useTheme();
 
@@ -84,6 +86,7 @@ export const EditTask = ({ open, task, onClose }: EditTaskProps) => {
             description: editedTask.description || undefined,
             deadline: editedTask.deadline || undefined,
             category: editedTask.category || undefined,
+            priority: editedTask.priority || undefined,
             lastSave: new Date(),
           };
         }
@@ -269,6 +272,22 @@ export const EditTask = ({ open, task, onClose }: EditTaskProps) => {
             }}
           />
         </div>
+        <StyledInput
+          select
+          label="Priority"
+          name="priority"
+          value={editedTask?.priority || ""}
+          onChange={handleInputChange}
+          helperText="Select a priority level (optional)"
+          SelectProps={{ native: true }}
+        >
+          <option value="">None</option>
+          {priorityLevels.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </StyledInput>
       </DialogContent>
       <DialogActions>
         <DialogBtn onClick={handleCancel}>Cancel</DialogBtn>
